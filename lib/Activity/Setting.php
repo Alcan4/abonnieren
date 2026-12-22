@@ -2,44 +2,54 @@
 
 declare(strict_types=1);
 
-namespace OCA\Abonnieren\Activity;
+// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
-use OCP\Activity\ISetting;
+namespace OCA\Filebell\Activity;
+
+use OCP\Activity\ActivitySettings;
 use OCP\IL10N;
 
-class Setting implements ISetting {
-	public const IDENTIFIER = 'file_downloaded';
+/** Filebell sends its own emails, so the activity app offers only its stream for this. */
+class Setting extends ActivitySettings {
+	public const ID = 'filebell';
 
-	public function __construct(
-		private IL10N $l10n,
-	) {
+	public function __construct(private IL10N $l) {
 	}
 
 	public function getIdentifier(): string {
-		return self::IDENTIFIER;
+		return self::ID;
 	}
 
 	public function getName(): string {
-		return $this->l10n->t('A subscribed file or folder was opened or changed');
+		return $this->l->t('Something happened to a <strong>file or folder you subscribed to</strong>');
+	}
+
+	public function getGroupIdentifier(): string {
+		return 'files';
+	}
+
+	public function getGroupName(): string {
+		return $this->l->t('Files');
 	}
 
 	public function getPriority(): int {
-		return 70;
-	}
-
-	public function canChangeStream(): bool {
-		return true;
-	}
-
-	public function isDefaultEnabledStream(): bool {
-		return true;
+		return 60;
 	}
 
 	public function canChangeMail(): bool {
 		return false;
 	}
 
+	public function canChangeNotification(): bool {
+		return false;
+	}
+
 	public function isDefaultEnabledMail(): bool {
+		return false;
+	}
+
+	public function isDefaultEnabledNotification(): bool {
 		return false;
 	}
 }

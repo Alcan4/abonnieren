@@ -1,59 +1,55 @@
 <?xml version="1.0"?>
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	  xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
-	<id>abonnieren</id>
-	<name>Abonnieren</name>
-	<summary>Flexible file and folder subscriptions with private, reliable notifications</summary>
+	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>filebell</id>
+	<name>Filebell</name>
+	<summary>Get told when something happens to your files and folders</summary>
 	<description><![CDATA[
-Subscribe to individual files or folders and choose how Nextcloud informs you when other people upload, modify, delete or download content.
+Subscribe to a file or folder and hear about uploads, changes, deletions and downloads by other people.
 
-## Flexible subscriptions
+- Emails, Nextcloud notifications, or both, chosen for each subscription
+- Many events at once arrive as one email
+- Hourly or daily summaries, and quiet hours in your own time zone
+- Leave out subfolders or file types, pause a subscription, or let it end on a date
+- Emails are sent in the background and tried again when the mail server is down
+- Before an email is sent, Filebell checks that its reader may still see the file
 
-- Create and remove rules directly in the Files sidebar or from **My subscriptions**.
-- Subscribe recursively to folders, with more specific rules overriding inherited settings.
-- Choose email, native Nextcloud notifications, or both for each subscription.
-- Configure suppression windows, extension and folder exclusions, quiet hours, hourly or daily digests, temporary subscriptions and snoozing.
-
-## Reliable delivery
-
-- Email is delivered asynchronously so uploads and downloads are not blocked by SMTP failures.
-- Temporary failures are retried with bounded backoff, and related uploads can be grouped into one summary.
-- Access and subscription permissions are checked again immediately before delayed delivery.
-
-## Privacy-aware notifications
-
-- Notifications use the path visible to the recipient and never persist public-share tokens.
-- Revoked or inaccessible content is cancelled and scrubbed before delivery.
-- Internal preview, cron, CLI and Office/WOPI reads are not reported as user downloads.
-- A subscriber's own authenticated actions are excluded.
-
-Supports Nextcloud 34 and 35, including SQLite, MariaDB and PostgreSQL installations.
+Filebell started as a rewrite of [Abonnieren](https://github.com/VogelbuschGmbH/abonnieren) and can import its subscriptions.
 ]]></description>
-	<version>1.1.12</version>
+	<version>0.1.0</version>
 	<licence>AGPL-3.0-or-later</licence>
-	<author mail="contact@ti2m.dev">Timm Meisinger</author>
-	<namespace>Abonnieren</namespace>
+	<author homepage="https://github.com/Alcan4">Alcan4</author>
+	<namespace>Filebell</namespace>
 	<category>files</category>
-	<website>https://github.com/VogelbuschGmbH/abonnieren</website>
-	<bugs>https://github.com/VogelbuschGmbH/abonnieren/issues</bugs>
-	<repository type="git">https://github.com/VogelbuschGmbH/abonnieren.git</repository>
+	<website>https://github.com/Alcan4/abonnieren</website>
+	<bugs>https://github.com/Alcan4/abonnieren/issues</bugs>
+	<repository type="git">https://github.com/Alcan4/abonnieren.git</repository>
 	<dependencies>
 		<php min-version="8.2"/>
+		<database>pgsql</database>
+		<database>sqlite</database>
+		<database>mysql</database>
 		<nextcloud min-version="34" max-version="35"/>
 	</dependencies>
+	<background-jobs>
+		<job>OCA\Filebell\BackgroundJob\SendMail</job>
+		<job>OCA\Filebell\BackgroundJob\CleanUp</job>
+	</background-jobs>
+	<commands>
+		<command>OCA\Filebell\Command\ImportAbonnieren</command>
+	</commands>
 	<activity>
 		<settings>
-			<setting>OCA\Abonnieren\Activity\Setting</setting>
+			<setting>OCA\Filebell\Activity\Setting</setting>
 		</settings>
 		<providers>
-			<provider>OCA\Abonnieren\Activity\Provider</provider>
+			<provider>OCA\Filebell\Activity\Provider</provider>
 		</providers>
 	</activity>
 	<navigations>
 		<navigation>
-			<id>abonnieren</id>
-			<name>Abonnieren</name>
-			<route>abonnieren.page.index</route>
+			<name>Filebell</name>
+			<route>filebell.page.index</route>
 			<icon>app.svg</icon>
 			<type>link</type>
 		</navigation>
