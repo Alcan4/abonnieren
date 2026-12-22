@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Controller;
+namespace OCA\Watchdog\Controller;
 
-use OCA\Filebell\Model\Rule;
-use OCA\Filebell\Service\RuleEditor;
-use OCA\Filebell\Service\RuleStore;
-use OCA\Filebell\Service\UserFiles;
+use OCA\Watchdog\Model\Rule;
+use OCA\Watchdog\Service\RuleEditor;
+use OCA\Watchdog\Service\RuleStore;
+use OCA\Watchdog\Service\UserFiles;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\ApiRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;

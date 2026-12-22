@@ -69,14 +69,14 @@ jobs:
           path: apps/activity
       - uses: actions/checkout@v4
         with:
-          path: apps/filebell
+          path: apps/watchdog
       - run: composer install --working-dir=apps/notifications --no-interaction
       - name: Install Nextcloud
         run: |
           php occ maintenance:install --admin-user admin --admin-pass Adm1n-pass-xyz \
             --database ${{ matrix.database }} --database-host 127.0.0.1 --database-name nc --database-user nc --database-pass nc
-          php occ app:enable --force notifications activity filebell
-          sh apps/filebell/tests/E2E/setup.sh "$PWD" 8080 2525
-      - run: python3 apps/filebell/tests/E2E/run.py "$PWD" 8080 2525
+          php occ app:enable --force notifications activity watchdog
+          sh apps/watchdog/tests/E2E/setup.sh "$PWD" 8080 2525
+      - run: python3 apps/watchdog/tests/E2E/run.py "$PWD" 8080 2525
       - if: failure()
         run: tail -n 50 data/nextcloud.log

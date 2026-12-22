@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Listener;
+namespace OCA\Watchdog\Listener;
 
-use OCA\Filebell\Model\FileEvent;
-use OCA\Filebell\Model\Recipient;
-use OCA\Filebell\Service\RecipientFinder;
-use OCA\Filebell\Service\Reporter;
-use OCA\Filebell\Service\RequestInfo;
-use OCA\Filebell\Service\UserFiles;
+use OCA\Watchdog\Model\FileEvent;
+use OCA\Watchdog\Model\Recipient;
+use OCA\Watchdog\Service\RecipientFinder;
+use OCA\Watchdog\Service\Reporter;
+use OCA\Watchdog\Service\RequestInfo;
+use OCA\Watchdog\Service\UserFiles;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\Files\Events\BeforeZipCreatedEvent;
@@ -57,7 +57,7 @@ class FileListener implements IEventListener {
 				default => null,
 			};
 		} catch (\Throwable $e) {
-			$this->logger->error('Could not process a file event', ['app' => 'filebell', 'exception' => $e]);
+			$this->logger->error('Could not process a file event', ['app' => 'watchdog', 'exception' => $e]);
 		}
 	}
 

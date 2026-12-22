@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\BackgroundJob;
+namespace OCA\Watchdog\BackgroundJob;
 
-use OCA\Filebell\Service\RepeatGuard;
-use OCA\Filebell\Service\RuleStore;
-use OCA\Filebell\Service\UserFiles;
+use OCA\Watchdog\Service\RepeatGuard;
+use OCA\Watchdog\Service\RuleStore;
+use OCA\Watchdog\Service\UserFiles;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
@@ -45,7 +45,7 @@ class CleanUp extends TimedJob {
 					$missing = $this->files->find($rule->userId, $rule->fileId) === null;
 				} catch (\Throwable $e) {
 					// Storage that is offline today says nothing about the file.
-					$this->logger->info('Could not look up a subscribed file', ['app' => 'filebell', 'exception' => $e]);
+					$this->logger->info('Could not look up a subscribed file', ['app' => 'watchdog', 'exception' => $e]);
 					continue;
 				}
 				if ($missing && $missingSince > 0 && $missingSince <= $now - self::GRACE) {

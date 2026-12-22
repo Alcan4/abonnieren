@@ -5,14 +5,14 @@ declare(strict_types=1);
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Tests of the parts that need no Nextcloud. Run: php tests/Unit/run.php
 
-use OCA\Filebell\Model\FileEvent;
-use OCA\Filebell\Model\Rule;
-use OCA\Filebell\Service\AbonnierenImport;
-use OCA\Filebell\Service\RuleEditor;
-use OCA\Filebell\Service\Schedule;
+use OCA\Watchdog\Model\FileEvent;
+use OCA\Watchdog\Model\Rule;
+use OCA\Watchdog\Service\AbonnierenImport;
+use OCA\Watchdog\Service\RuleEditor;
+use OCA\Watchdog\Service\Schedule;
 
 spl_autoload_register(static function (string $class): void {
-	$file = dirname(__DIR__, 2) . '/lib/' . str_replace('\\', '/', substr($class, strlen('OCA\\Filebell\\'))) . '.php';
+	$file = dirname(__DIR__, 2) . '/lib/' . str_replace('\\', '/', substr($class, strlen('OCA\\Watchdog\\'))) . '.php';
 	if (is_file($file)) {
 		require $file;
 	}

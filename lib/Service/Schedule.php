@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Service;
+namespace OCA\Watchdog\Service;
 
-use OCA\Filebell\Model\Rule;
+use OCA\Watchdog\Model\Rule;
 
 /** When may an email for a rule leave the house? All clock times are local to the subscriber. */
 final class Schedule {

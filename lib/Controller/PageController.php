@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Controller;
+namespace OCA\Watchdog\Controller;
 
-use OCA\Filebell\AppInfo\Application;
+use OCA\Watchdog\AppInfo\Application;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -22,8 +22,8 @@ class PageController extends Controller {
 	#[OpenAPI(OpenAPI::SCOPE_IGNORE)]
 	#[FrontpageRoute(verb: 'GET', url: '/')]
 	public function index(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'filebell-page');
-		Util::addStyle(Application::APP_ID, 'filebell');
+		Util::addScript(Application::APP_ID, 'watchdog-page');
+		Util::addStyle(Application::APP_ID, 'watchdog');
 		return new TemplateResponse(Application::APP_ID, 'page');
 	}
 }

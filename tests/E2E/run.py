@@ -87,32 +87,32 @@ def share(user, path, share_type, share_with=None, permissions=31):
 
 
 def rule(user, file_id, **settings):
-	status, data = ocs('PUT', f'/apps/filebell/api/v1/rules/{file_id}', user, settings)
+	status, data = ocs('PUT', f'/apps/watchdog/api/v1/rules/{file_id}', user, settings)
 	assert status == 200, data
 	return data
 
 
 def php(code):
 	result = subprocess.run(['php', '-r', f'''require "{ROOT}/lib/base.php"; $db = \\OCP\\Server::get(\\OCP\\IDBConnection::class);
-		$app = fn (string $class) => \\OCP\\Server::get("OCA\\\\Filebell\\\\" . $class); {code}'''], capture_output=True, text=True, cwd=ROOT)
+		$app = fn (string $class) => \\OCP\\Server::get("OCA\\\\Watchdog\\\\" . $class); {code}'''], capture_output=True, text=True, cwd=ROOT)
 	assert result.returncode == 0, result.stdout + result.stderr
 	return result.stdout.strip()
 
 
 def queue():
-	return json.loads(php('echo json_encode($db->executeQuery("SELECT * FROM *PREFIX*filebell_queue ORDER BY id")->fetchAll());'))
+	return json.loads(php('echo json_encode($db->executeQuery("SELECT * FROM *PREFIX*watchdog_queue ORDER BY id")->fetchAll());'))
 
 
 def deliver(skip=100):
 	"""Lets some time pass, runs the mail job and returns the emails."""
 	inbox.clear()
-	php(f'''$db->executeStatement("UPDATE *PREFIX*filebell_queue SET send_at = send_at - {skip}, created_at = created_at - {skip}");
+	php(f'''$db->executeStatement("UPDATE *PREFIX*watchdog_queue SET send_at = send_at - {skip}, created_at = created_at - {skip}");
 		$app("Service\\\\MailQueue")->send();''')
 	return list(inbox)
 
 
 def forget_repeats():
-	php('$db->executeStatement("DELETE FROM *PREFIX*filebell_recent");')
+	php('$db->executeStatement("DELETE FROM *PREFIX*watchdog_recent");')
 
 
 def notifications(user):
@@ -153,10 +153,10 @@ def test():
 	check('unmangled file names in plain text', 'c <b>&.txt' in body, body)
 	check('the queue is empty afterwards', queue() == [])
 	check('no email about it to the person acting', all('alice' not in m['to'] for m in mails))
-	found = [n for n in notifications('bob') if n['app'] == 'filebell']
+	found = [n for n in notifications('bob') if n['app'] == 'watchdog']
 	check('notifications name file and person', len(found) == 3 and any('a.txt' in n['subject'] and 'alice' in n['subject'] for n in found), found)
 	status, activity = ocs('GET', '/apps/activity/api/v2/activity?limit=50', 'bob')
-	check('activity stream', sorted(str(a['object_id']) for a in activity if a['app'] == 'filebell' and str(a['object_id']) in new_ids) == sorted(new_ids), activity)
+	check('activity stream', sorted(str(a['object_id']) for a in activity if a['app'] == 'watchdog' and str(a['object_id']) in new_ids) == sorted(new_ids), activity)
 
 	print('Changes')
 	put('alice', f'{top}/Team/a.txt', b'change right after creation')
@@ -176,7 +176,7 @@ def test():
 	put('bob', 'Team/from-bob.txt')
 	mails = deliver()
 	check('the owner hears about a subfolder that others use', len(mails) == 1 and 'alice' in mails[0]['to'], mails)
-	ocs('DELETE', f'/apps/filebell/api/v1/rules/{top_id}', 'alice')
+	ocs('DELETE', f'/apps/watchdog/api/v1/rules/{top_id}', 'alice')
 
 	print('Closest rule decides')
 	sub_id = mkdir('alice', f'{top}/Team/Sub')
@@ -185,7 +185,7 @@ def test():
 	rule('bob', sub_id, events=['delete'], recursive=True)
 	put('alice', f'{top}/Team/Sub/x.txt')
 	check('an event switched off on a subfolder stays off', queue() == [], queue())
-	ocs('DELETE', f'/apps/filebell/api/v1/rules/{sub_id}', 'bob')
+	ocs('DELETE', f'/apps/watchdog/api/v1/rules/{sub_id}', 'bob')
 	rule('bob', team_id, skipFolders=['Sub/Deep'], skipExtensions=['.TMP'])
 	put('alice', f'{top}/Team/Sub/Deep/x.txt')
 	put('alice', f'{top}/Team/x.tmp')
@@ -217,10 +217,10 @@ def test():
 	delete('alice', f'{top}/Team/later.txt')
 	rule('bob', team_id, events=['upload', 'change', 'download'])
 	check('no late email once deletions are switched off', deliver() == [] and queue() == [])
-	status, rules = ocs('GET', '/apps/filebell/api/v1/rules', 'carol')
+	status, rules = ocs('GET', '/apps/watchdog/api/v1/rules', 'carol')
 	check('rule of a deleted file is listed without a file', any(r['fileId'] == single_id and r['file'] is None for r in rules), rules)
-	ocs('DELETE', f'/apps/filebell/api/v1/rules/{single_id}', 'carol')
-	check('and can be removed', all(r['fileId'] != single_id for r in ocs('GET', '/apps/filebell/api/v1/rules', 'carol')[1]))
+	ocs('DELETE', f'/apps/watchdog/api/v1/rules/{single_id}', 'carol')
+	check('and can be removed', all(r['fileId'] != single_id for r in ocs('GET', '/apps/watchdog/api/v1/rules', 'carol')[1]))
 
 	print('Downloads')
 	doc_id = put('alice', f'{top}/Team/doc.txt', b'0123456789')
@@ -232,7 +232,7 @@ def test():
 		status = http(*request, **options)[0]
 		rows = [r for r in queue() if int(r['event']) == 8]
 		check(name, status < 400 and len(rows) == expected, (status, rows))
-		php('$db->executeStatement("DELETE FROM *PREFIX*filebell_queue");')
+		php('$db->executeStatement("DELETE FROM *PREFIX*watchdog_queue");')
 
 	path = f'{top}/Team/doc.txt'
 	downloads('files address', 1, 'GET', dav('alice', path), 'alice')
@@ -261,10 +261,10 @@ def test():
 	check('the link stays secret', token not in json.dumps(rows))
 	mails = deliver()
 	check('its email says so', len(mails) == 1 and 'über einen öffentlichen Link' in text(mails[0]) and token not in mails[0].as_string(), [text(m) for m in mails])
-	status, answer = ocs('POST', '/apps/filebell/api/v1/share-notifications', 'alice', {'shareId': str(link['id']), 'eventMask': '9'})
+	status, answer = ocs('POST', '/apps/watchdog/api/v1/share-notifications', 'alice', {'shareId': str(link['id']), 'eventMask': '9'})
 	check('subscribing through a share', status == 200 and answer['eventMask'] == 9 and answer['nodeId'] == int(team_id), answer)
-	check('not through the share of someone else', ocs('POST', '/apps/filebell/api/v1/share-notifications', 'bob', {'shareId': str(link['id']), 'eventMask': '9'})[0] == 404)
-	ocs('DELETE', f'/apps/filebell/api/v1/rules/{team_id}', 'alice')
+	check('not through the share of someone else', ocs('POST', '/apps/watchdog/api/v1/share-notifications', 'bob', {'shareId': str(link['id']), 'eventMask': '9'})[0] == 404)
+	ocs('DELETE', f'/apps/watchdog/api/v1/rules/{team_id}', 'alice')
 
 	print('Mail server problems')
 	global refuse_mail
@@ -275,7 +275,7 @@ def test():
 	check('no attempt before the waiting time', deliver(0) == [])
 	check('delivered later', len(deliver(400)) == 1 and queue() == [])
 	put('alice', f'{top}/Team/crash.txt')
-	php('$db->executeStatement("UPDATE *PREFIX*filebell_queue SET lease = \'dead\', lease_until = 1, attempts = 1");')
+	php('$db->executeStatement("UPDATE *PREFIX*watchdog_queue SET lease = \'dead\', lease_until = 1, attempts = 1");')
 	check('mail of a crashed worker is recovered', len(deliver()) == 1 and queue() == [])
 
 	print('Schedules')
@@ -284,7 +284,7 @@ def test():
 	put('alice', f'{top}/Team/d1.txt', b'changed')
 	forget_repeats()
 	put('alice', f'{top}/Team/d1.txt', b'changed again')
-	local = php('echo (new DateTime("@" . $db->executeQuery("SELECT MIN(send_at) FROM *PREFIX*filebell_queue")->fetchOne()))->setTimezone(new DateTimeZone("Europe/Berlin"))->format("H:i");')
+	local = php('echo (new DateTime("@" . $db->executeQuery("SELECT MIN(send_at) FROM *PREFIX*watchdog_queue")->fetchOne()))->setTimezone(new DateTimeZone("Europe/Berlin"))->format("H:i");')
 	check('daily summary at 08:00 in the time zone of the account', local == '08:00', local)
 	mails = deliver(86400)
 	check('one summary for different events', [m['subject'] for m in mails] == ['2 Ereignisse bei Ihren Dateien'], [m['subject'] for m in mails])
@@ -304,18 +304,18 @@ def test():
 	print('Access')
 	put('alice', f'{top}/Team/secret.txt')
 	shares = ocs('GET', f'/apps/files_sharing/api/v1/shares?path=/{urllib.parse.quote(top)}/Team', 'alice')[1]
-	before = len([n for n in notifications('bob') if n['app'] == 'filebell'])
+	before = len([n for n in notifications('bob') if n['app'] == 'watchdog'])
 	for entry in shares:
 		if entry['share_type'] == 0:
 			ocs('DELETE', f"/apps/files_sharing/api/v1/shares/{entry['id']}", 'alice')
 	check('no email after access was withdrawn', deliver() == [] and queue() == [])
-	names = [n['subject'] for n in notifications('bob') if n['app'] == 'filebell']
+	names = [n['subject'] for n in notifications('bob') if n['app'] == 'watchdog']
 	check('old notifications disappear, except deletions', before > 0 and all('gelöscht' in n for n in names), names)
 	put('alice', f'{top}/Team/secret2.txt')
 	check('no new events either', queue() == [])
-	check('no rules for files of others', ocs('PUT', f'/apps/filebell/api/v1/rules/{team_id}', 'carol', {'events': ['download']})[0] == 404)
-	check('no access without signing in', http('GET', '/ocs/v2.php/apps/filebell/api/v1/rules', headers={'OCS-APIRequest': 'true'})[0] == 401)
-	check('errors are explained in the language of the account', ocs('PUT', f"/apps/filebell/api/v1/rules/{put('bob', 'mine.txt')}", 'bob', {'events': []})[1]['message'] == 'Wählen Sie mindestens ein Ereignis aus')
+	check('no rules for files of others', ocs('PUT', f'/apps/watchdog/api/v1/rules/{team_id}', 'carol', {'events': ['download']})[0] == 404)
+	check('no access without signing in', http('GET', '/ocs/v2.php/apps/watchdog/api/v1/rules', headers={'OCS-APIRequest': 'true'})[0] == 401)
+	check('errors are explained in the language of the account', ocs('PUT', f"/apps/watchdog/api/v1/rules/{put('bob', 'mine.txt')}", 'bob', {'events': []})[1]['message'] == 'Wählen Sie mindestens ein Ereignis aus')
 
 	print('Parallel requests')
 	par_id = mkdir('alice', f'{top}/Par')
@@ -324,13 +324,13 @@ def test():
 	target = put('alice', f'{top}/Par/one.txt')
 	deliver()
 	forget_repeats()
-	won = subprocess.run(' & '.join([f'''php -r 'require "{ROOT}/lib/base.php"; echo \\OCP\\Server::get(OCA\\Filebell\\Service\\RepeatGuard::class)->claim("{stamp}", 60) ? "1" : "0";' '''] * 8) + ' & wait', shell=True, capture_output=True, text=True, cwd=ROOT).stdout
+	won = subprocess.run(' & '.join([f'''php -r 'require "{ROOT}/lib/base.php"; echo \\OCP\\Server::get(OCA\\Watchdog\\Service\\RepeatGuard::class)->claim("{stamp}", 60) ? "1" : "0";' '''] * 8) + ' & wait', shell=True, capture_output=True, text=True, cwd=ROOT).stdout
 	check('one of eight simultaneous claims wins', sorted(won) == list('00000001'), won)
 	for number in range(6):
 		put('alice', f'{top}/Par/p{number}.txt')
 	inbox.clear()
-	php('$db->executeStatement("UPDATE *PREFIX*filebell_queue SET send_at = 1, created_at = 1");')
-	subprocess.run(' & '.join([f'''php -r 'require "{ROOT}/lib/base.php"; \\OCP\\Server::get(OCA\\Filebell\\Service\\MailQueue::class)->send();' '''] * 4) + ' & wait', shell=True, cwd=ROOT)
+	php('$db->executeStatement("UPDATE *PREFIX*watchdog_queue SET send_at = 1, created_at = 1");')
+	subprocess.run(' & '.join([f'''php -r 'require "{ROOT}/lib/base.php"; \\OCP\\Server::get(OCA\\Watchdog\\Service\\MailQueue::class)->send();' '''] * 4) + ' & wait', shell=True, cwd=ROOT)
 	listed = ''.join(text(m) for m in inbox)
 	check('four workers send each item exactly once', all(listed.count(f'/p{n}.txt') == 1 for n in range(6)) and queue() == [], listed)
 
@@ -349,7 +349,7 @@ try:
 			break
 		except OSError:
 			time.sleep(0.1)
-	php('foreach (["queue", "rules", "recent"] as $t) { $db->executeStatement("DELETE FROM *PREFIX*filebell_$t"); }')
+	php('foreach (["queue", "rules", "recent"] as $t) { $db->executeStatement("DELETE FROM *PREFIX*watchdog_$t"); }')
 	test()
 finally:
 	os.killpg(web.pid, signal.SIGTERM)

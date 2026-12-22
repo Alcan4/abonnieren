@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Mail;
+namespace OCA\Watchdog\Mail;
 
-use OCA\Filebell\Model\FileEvent;
-use OCA\Filebell\Service\Languages;
+use OCA\Watchdog\Model\FileEvent;
+use OCA\Watchdog\Service\Languages;
 use OCP\IConfig;
 use OCP\IDateTimeFormatter;
 use OCP\IDateTimeZone;
@@ -41,7 +41,7 @@ class MailComposer {
 			? $this->headline($l, $items[0])
 			: $this->summary($l, $items);
 
-		$mail = $this->mailer->createEMailTemplate('filebell.events', []);
+		$mail = $this->mailer->createEMailTemplate('watchdog.events', []);
 		$mail->setSubject($single ? $title . ': ' . $this->name($items[0]) : $title);
 		$mail->addHeader();
 		$mail->addHeading($title);
@@ -115,12 +115,12 @@ class MailComposer {
 	}
 
 	private function overviewLink(array $item): string {
-		$link = $this->urls->linkToRouteAbsolute('filebell.page.index');
+		$link = $this->urls->linkToRouteAbsolute('watchdog.page.index');
 		if ($this->knowsOwnAddress() || (string)$item['link'] === '') {
 			return $link;
 		}
 		// Same server as the stored file link, which came from a real request.
-		return (string)preg_replace('~/(index\.php/)?f/\d+$~', '/index.php/apps/filebell/', (string)$item['link']);
+		return (string)preg_replace('~/(index\.php/)?f/\d+$~', '/index.php/apps/watchdog/', (string)$item['link']);
 	}
 
 	private function knowsOwnAddress(): bool {

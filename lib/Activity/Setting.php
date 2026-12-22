@@ -2,17 +2,17 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Activity;
+namespace OCA\Watchdog\Activity;
 
 use OCP\Activity\ActivitySettings;
 use OCP\IL10N;
 
-/** Filebell sends its own emails, so the activity app offers only its stream for this. */
+/** Watchdog sends its own emails, so the activity app offers only its stream for this. */
 class Setting extends ActivitySettings {
-	public const ID = 'filebell';
+	public const ID = 'watchdog';
 
 	public function __construct(private IL10N $l) {
 	}

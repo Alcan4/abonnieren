@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Service;
+namespace OCA\Watchdog\Service;
 
-use OCA\Filebell\Activity\ActivityWriter;
-use OCA\Filebell\Model\FileEvent;
-use OCA\Filebell\Model\Recipient;
-use OCA\Filebell\Notification\NotificationWriter;
+use OCA\Watchdog\Activity\ActivityWriter;
+use OCA\Watchdog\Model\FileEvent;
+use OCA\Watchdog\Model\Recipient;
+use OCA\Watchdog\Notification\NotificationWriter;
 use OCP\Files\Node;
 use Psr\Log\LoggerInterface;
 
@@ -80,7 +80,7 @@ class Reporter {
 
 	private function logFailure(Recipient $recipient, int $fileId, \Throwable $e): void {
 		$this->logger->error('Could not report a file event', [
-			'app' => 'filebell', 'fileId' => $fileId, 'subscriber' => $recipient->rule->userId, 'exception' => $e,
+			'app' => 'watchdog', 'fileId' => $fileId, 'subscriber' => $recipient->rule->userId, 'exception' => $e,
 		]);
 	}
 }

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Command;
+namespace OCA\Watchdog\Command;
 
-use OCA\Filebell\Service\AbonnierenImport;
+use OCA\Watchdog\Service\AbonnierenImport;
 use OCP\App\IAppManager;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -23,10 +23,10 @@ class ImportAbonnieren extends Command {
 	}
 
 	protected function configure(): void {
-		$this->setName('filebell:import-abonnieren')
-			->setDescription('Copy all subscriptions of the app Abonnieren to Filebell')
+		$this->setName('watchdog:import-abonnieren')
+			->setDescription('Copy all subscriptions of the app Abonnieren to Watchdog')
 			->addOption('dry-run', null, InputOption::VALUE_NONE, 'Only count, change nothing')
-			->addOption('overwrite', null, InputOption::VALUE_NONE, 'Replace rules that already exist in Filebell');
+			->addOption('overwrite', null, InputOption::VALUE_NONE, 'Replace rules that already exist in Watchdog');
 	}
 
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -37,7 +37,7 @@ class ImportAbonnieren extends Command {
 		$dryRun = (bool)$input->getOption('dry-run');
 		$counts = $this->import->run($dryRun, (bool)$input->getOption('overwrite'));
 		$output->writeln(sprintf(
-			'%s: %d. Already in Filebell: %d. Skipped because the account is gone or nothing was selected: %d.',
+			'%s: %d. Already in Watchdog: %d. Skipped because the account is gone or nothing was selected: %d.',
 			$dryRun ? 'Would import' : 'Imported', $counts['imported'], $counts['existing'], $counts['skipped'],
 		));
 		if ($this->apps->isEnabledForAnyone('abonnieren')) {

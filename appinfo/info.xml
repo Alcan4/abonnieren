@@ -1,25 +1,27 @@
 <?xml version="1.0"?>
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
-	<id>filebell</id>
-	<name>Filebell</name>
-	<summary>Get told when something happens to your files and folders</summary>
+	<id>watchdog</id>
+	<name>Watchdog</name>
+	<summary>Know who downloads, uploads, changes or deletes your files</summary>
 	<description><![CDATA[
-Subscribe to a file or folder and hear about uploads, changes, deletions and downloads by other people.
+Subscribe to a file or folder and hear about downloads, uploads, changes and deletions by other people.
 
+- Download alerts, also for public links
+- Single files or whole folders
 - Emails, Nextcloud notifications, or both, chosen for each subscription
 - Many events at once arrive as one email
 - Hourly or daily summaries, and quiet hours in your own time zone
 - Leave out subfolders or file types, pause a subscription, or let it end on a date
 - Emails are sent in the background and tried again when the mail server is down
-- Before an email is sent, Filebell checks that its reader may still see the file
+- Before an email is sent, Watchdog checks that its reader may still see the file
 
-Filebell started as a rewrite of [Abonnieren](https://github.com/VogelbuschGmbH/abonnieren) and can import its subscriptions.
+Watchdog started as a rewrite of [Abonnieren](https://github.com/VogelbuschGmbH/abonnieren) and can import its subscriptions.
 ]]></description>
 	<version>0.1.0</version>
 	<licence>AGPL-3.0-or-later</licence>
 	<author homepage="https://github.com/Alcan4">Alcan4</author>
-	<namespace>Filebell</namespace>
+	<namespace>Watchdog</namespace>
 	<category>files</category>
 	<website>https://github.com/Alcan4/abonnieren</website>
 	<bugs>https://github.com/Alcan4/abonnieren/issues</bugs>
@@ -32,24 +34,24 @@ Filebell started as a rewrite of [Abonnieren](https://github.com/VogelbuschGmbH/
 		<nextcloud min-version="34" max-version="35"/>
 	</dependencies>
 	<background-jobs>
-		<job>OCA\Filebell\BackgroundJob\SendMail</job>
-		<job>OCA\Filebell\BackgroundJob\CleanUp</job>
+		<job>OCA\Watchdog\BackgroundJob\SendMail</job>
+		<job>OCA\Watchdog\BackgroundJob\CleanUp</job>
 	</background-jobs>
 	<commands>
-		<command>OCA\Filebell\Command\ImportAbonnieren</command>
+		<command>OCA\Watchdog\Command\ImportAbonnieren</command>
 	</commands>
 	<activity>
 		<settings>
-			<setting>OCA\Filebell\Activity\Setting</setting>
+			<setting>OCA\Watchdog\Activity\Setting</setting>
 		</settings>
 		<providers>
-			<provider>OCA\Filebell\Activity\Provider</provider>
+			<provider>OCA\Watchdog\Activity\Provider</provider>
 		</providers>
 	</activity>
 	<navigations>
 		<navigation>
-			<name>Filebell</name>
-			<route>filebell.page.index</route>
+			<name>Watchdog</name>
+			<route>watchdog.page.index</route>
 			<icon>app.svg</icon>
 			<type>link</type>
 		</navigation>

@@ -3,7 +3,7 @@ import { t } from '@nextcloud/l10n'
 import { generateOcsUrl } from '@nextcloud/router'
 
 async function call(method, path = '', body = undefined) {
-	const response = await fetch(generateOcsUrl('/apps/filebell/api/v1/rules' + path), {
+	const response = await fetch(generateOcsUrl('/apps/watchdog/api/v1/rules' + path), {
 		method,
 		headers: {
 			Accept: 'application/json',
@@ -15,7 +15,7 @@ async function call(method, path = '', body = undefined) {
 	})
 	const data = (await response.json().catch(() => null))?.ocs?.data
 	if (!response.ok) {
-		throw new Error(data?.message || t('filebell', 'The server did not answer as expected. Please try again.'))
+		throw new Error(data?.message || t('watchdog', 'The server did not answer as expected. Please try again.'))
 	}
 	return data
 }

@@ -1,9 +1,11 @@
-# Filebell
+# Watchdog
 
-Filebell tells you when other people upload, change, delete or download files in Nextcloud. It supports Nextcloud 34 and 35.
+Watchdog tells you when other people download, upload, change or delete files in Nextcloud. It supports Nextcloud 34 and 35.
 
-Open the details of a file or folder in Files and choose the tab **Subscribe**. All your subscriptions are listed on the Filebell page.
+Open the details of a file or folder in Files and choose the tab **Subscribe**. All your subscriptions are listed on the Watchdog page.
 
+- Download alerts, also for public links
+- Single files or whole folders
 - Emails, Nextcloud notifications, or both, chosen for each subscription
 - Many events at once arrive as one email
 - Hourly or daily summaries, and quiet hours in your own time zone
@@ -23,17 +25,17 @@ Open the details of a file or folder in Files and choose the tab **Subscribe**. 
 ## Moving from Abonnieren
 
 ```sh
-occ app:enable filebell
-occ filebell:import-abonnieren --dry-run
-occ filebell:import-abonnieren
+occ app:enable watchdog
+occ watchdog:import-abonnieren --dry-run
+occ watchdog:import-abonnieren
 occ app:disable abonnieren
 ```
 
-This copies all subscriptions of Abonnieren 1.0 to 1.1.12 and leaves its data untouched. Emails that Abonnieren still has in its queue are not copied. Clients that use its share API need the new address, with the same parameters: `POST /ocs/v2.php/apps/filebell/api/v1/share-notifications`.
+This copies all subscriptions of Abonnieren 1.0 to 1.1.12 and leaves its data untouched. Emails that Abonnieren still has in its queue are not copied. Clients that use its share API need the new address, with the same parameters: `POST /ocs/v2.php/apps/watchdog/api/v1/share-notifications`.
 
 ## API
 
-All routes are below `/ocs/v2.php/apps/filebell/api/v1` and act on the subscriptions of the signed-in account.
+All routes are below `/ocs/v2.php/apps/watchdog/api/v1` and act on the subscriptions of the signed-in account.
 
 | Route | Purpose |
 | --- | --- |
@@ -57,6 +59,6 @@ The end-to-end test needs a fresh, disposable Nextcloud with this app and the no
 
 ## Origin and license
 
-Filebell is a rewrite of [Abonnieren](https://github.com/VogelbuschGmbH/abonnieren) by Timm Meisinger, Ronald Mayerhofer and contributors, which it is based on in features and ideas. The Git history of this repository contains both.
+Watchdog is a rewrite of [Abonnieren](https://github.com/VogelbuschGmbH/abonnieren) by Timm Meisinger, Ronald Mayerhofer and contributors, which it is based on in features and ideas. The Git history of this repository contains both.
 
 Licensed under [AGPL-3.0-or-later](LICENSE). Bundled JavaScript libraries are listed in `js/*.LEGAL.txt`.

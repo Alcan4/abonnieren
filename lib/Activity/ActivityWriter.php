@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Activity;
+namespace OCA\Watchdog\Activity;
 
-use OCA\Filebell\AppInfo\Application;
-use OCA\Filebell\Model\FileEvent;
-use OCA\Filebell\Model\Recipient;
+use OCA\Watchdog\AppInfo\Application;
+use OCA\Watchdog\Model\FileEvent;
+use OCA\Watchdog\Model\Recipient;
 use OCP\Activity\IManager;
 use OCP\Files\Node;
 

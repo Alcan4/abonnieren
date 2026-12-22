@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Migration;
+namespace OCA\Watchdog\Migration;
 
 use Closure;
 use OCP\DB\ISchemaWrapper;
@@ -19,8 +19,8 @@ class Version000100Date20261222000000 extends SimpleMigrationStep {
 		$schema = $schemaClosure();
 		$int = ['notnull' => true, 'default' => 0];
 
-		if (!$schema->hasTable('filebell_rules')) {
-			$table = $schema->createTable('filebell_rules');
+		if (!$schema->hasTable('watchdog_rules')) {
+			$table = $schema->createTable('watchdog_rules');
 			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
 			$table->addColumn('user_id', Types::STRING, ['length' => 64, 'notnull' => true]);
 			$table->addColumn('file_id', Types::BIGINT, ['notnull' => true]);
@@ -33,12 +33,12 @@ class Version000100Date20261222000000 extends SimpleMigrationStep {
 			$table->addColumn('missing_since', Types::BIGINT, $int);
 			$table->addColumn('revision', Types::STRING, ['length' => 16, 'notnull' => true]);
 			$table->setPrimaryKey(['id']);
-			$table->addUniqueIndex(['user_id', 'file_id'], 'filebell_rule_unique');
-			$table->addIndex(['file_id'], 'filebell_rule_file');
+			$table->addUniqueIndex(['user_id', 'file_id'], 'watchdog_rule_unique');
+			$table->addIndex(['file_id'], 'watchdog_rule_file');
 		}
 
-		if (!$schema->hasTable('filebell_queue')) {
-			$table = $schema->createTable('filebell_queue');
+		if (!$schema->hasTable('watchdog_queue')) {
+			$table = $schema->createTable('watchdog_queue');
 			$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
 			$table->addColumn('user_id', Types::STRING, ['length' => 64, 'notnull' => true]);
 			$table->addColumn('rule_id', Types::BIGINT, ['notnull' => true]);
@@ -58,16 +58,16 @@ class Version000100Date20261222000000 extends SimpleMigrationStep {
 			$table->addColumn('lease', Types::STRING, ['length' => 32, 'notnull' => true]);
 			$table->addColumn('lease_until', Types::BIGINT, $int);
 			$table->setPrimaryKey(['id']);
-			$table->addIndex(['user_id', 'group_key', 'send_at'], 'filebell_queue_group');
-			$table->addIndex(['lease', 'lease_until'], 'filebell_queue_lease');
+			$table->addIndex(['user_id', 'group_key', 'send_at'], 'watchdog_queue_group');
+			$table->addIndex(['lease', 'lease_until'], 'watchdog_queue_lease');
 		}
 
-		if (!$schema->hasTable('filebell_recent')) {
-			$table = $schema->createTable('filebell_recent');
+		if (!$schema->hasTable('watchdog_recent')) {
+			$table = $schema->createTable('watchdog_recent');
 			$table->addColumn('id', Types::STRING, ['length' => 64, 'notnull' => true]);
 			$table->addColumn('until_at', Types::BIGINT, $int);
 			$table->setPrimaryKey(['id']);
-			$table->addIndex(['until_at'], 'filebell_recent_until');
+			$table->addIndex(['until_at'], 'watchdog_recent_until');
 		}
 		return $schema;
 	}

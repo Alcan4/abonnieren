@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Notification;
+namespace OCA\Watchdog\Notification;
 
-use OCA\Filebell\AppInfo\Application;
-use OCA\Filebell\Service\Languages;
-use OCA\Filebell\Service\Phrases;
-use OCA\Filebell\Service\UserFiles;
+use OCA\Watchdog\AppInfo\Application;
+use OCA\Watchdog\Service\Languages;
+use OCA\Watchdog\Service\Phrases;
+use OCA\Watchdog\Service\UserFiles;
 use OCP\IURLGenerator;
 use OCP\Notification\AlreadyProcessedException;
 use OCP\Notification\INotification;
@@ -31,7 +31,7 @@ class Notifier implements INotifier {
 	}
 
 	public function getName(): string {
-		return 'Filebell';
+		return 'Watchdog';
 	}
 
 	public function prepare(INotification $notification, string $languageCode): INotification {

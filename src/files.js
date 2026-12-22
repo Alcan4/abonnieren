@@ -8,7 +8,7 @@ import './form.js'
 class FilesSidebarTab extends HTMLElement {
 	#node = null
 	#active = false
-	#form = document.createElement('filebell-rule-form')
+	#form = document.createElement('watchdog-rule-form')
 
 	get node() { return this.#node }
 	set node(value) { this.#node = value; this.#update() }
@@ -24,15 +24,15 @@ class FilesSidebarTab extends HTMLElement {
 }
 
 registerSidebarTab({
-	id: 'filebell',
-	displayName: t('filebell', 'Subscribe'),
+	id: 'watchdog',
+	displayName: t('watchdog', 'Subscribe'),
 	iconSvgInline: bell.replace('fill="#000"', 'fill="currentColor"'),
 	order: 50,
-	tagName: 'filebell-files-sidebar-tab',
+	tagName: 'watchdog-files-sidebar-tab',
 	enabled: ({ node }) => Boolean(node?.id),
 	async onInit() {
-		if (!customElements.get('filebell-files-sidebar-tab')) {
-			customElements.define('filebell-files-sidebar-tab', FilesSidebarTab)
+		if (!customElements.get('watchdog-files-sidebar-tab')) {
+			customElements.define('watchdog-files-sidebar-tab', FilesSidebarTab)
 		}
 	},
 })

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\AppInfo;
+namespace OCA\Watchdog\AppInfo;
 
-use OCA\Filebell\Listener\FileListener;
-use OCA\Filebell\Listener\FilesPageListener;
-use OCA\Filebell\Listener\UserDeletedListener;
-use OCA\Filebell\Notification\Notifier;
+use OCA\Watchdog\Listener\FileListener;
+use OCA\Watchdog\Listener\FilesPageListener;
+use OCA\Watchdog\Listener\UserDeletedListener;
+use OCA\Watchdog\Notification\Notifier;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -24,7 +24,7 @@ use OCP\Files\Events\Node\NodeWrittenEvent;
 use OCP\User\Events\UserDeletedEvent;
 
 class Application extends App implements IBootstrap {
-	public const APP_ID = 'filebell';
+	public const APP_ID = 'watchdog';
 
 	public function __construct() {
 		parent::__construct(self::APP_ID);

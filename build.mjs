@@ -3,7 +3,7 @@ import { build } from 'esbuild'
 import { readFile, writeFile } from 'node:fs/promises'
 
 await build({
-	entryPoints: { 'filebell-files': 'src/files.js', 'filebell-page': 'src/page.js' },
+	entryPoints: { 'watchdog-files': 'src/files.js', 'watchdog-page': 'src/page.js' },
 	outdir: 'js',
 	bundle: true,
 	minify: true,
@@ -20,5 +20,5 @@ const de = JSON.parse(await readFile('src/de.json', 'utf8'))
 const pluralForm = 'nplurals=2; plural=(n != 1);'
 for (const language of ['de', 'de_DE']) {
 	await writeFile(`l10n/${language}.json`, JSON.stringify({ translations: de, pluralForm }, null, '\t') + '\n')
-	await writeFile(`l10n/${language}.js`, `OC.L10N.register("filebell", ${JSON.stringify(de, null, '\t')}, "${pluralForm}");\n`)
+	await writeFile(`l10n/${language}.js`, `OC.L10N.register("watchdog", ${JSON.stringify(de, null, '\t')}, "${pluralForm}");\n`)
 }

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Service;
+namespace OCA\Watchdog\Service;
 
-use OCA\Filebell\Mail\MailComposer;
-use OCA\Filebell\Model\FileEvent;
-use OCA\Filebell\Model\Recipient;
-use OCA\Filebell\Model\Rule;
+use OCA\Watchdog\Mail\MailComposer;
+use OCA\Watchdog\Model\FileEvent;
+use OCA\Watchdog\Model\Recipient;
+use OCA\Watchdog\Model\Rule;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\Files\Folder;
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 class MailQueue {
 	public const MAX_ATTEMPTS = 6;
 	public const MAX_ITEMS = 50;
-	private const TABLE = 'filebell_queue';
+	private const TABLE = 'watchdog_queue';
 	private const LEASE = 1800;
 
 	public function __construct(
@@ -247,7 +247,7 @@ class MailQueue {
 	private function retry(array $rows, \Throwable $e): void {
 		$attempts = (int)$rows[0]['attempts'];
 		$this->logger->log($attempts >= self::MAX_ATTEMPTS ? 'error' : 'warning', 'An email could not be sent', [
-			'app' => 'filebell', 'subscriber' => $rows[0]['user_id'], 'attempt' => $attempts, 'exception' => $e,
+			'app' => 'watchdog', 'subscriber' => $rows[0]['user_id'], 'attempt' => $attempts, 'exception' => $e,
 		]);
 		$final = array_values(array_filter($rows, static fn (array $row): bool => (int)$row['attempts'] >= self::MAX_ATTEMPTS));
 		$again = array_values(array_filter($rows, static fn (array $row): bool => (int)$row['attempts'] < self::MAX_ATTEMPTS));

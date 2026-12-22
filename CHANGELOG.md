@@ -2,7 +2,7 @@
 
 ## 0.1.0 - unreleased
 
-First version of Filebell, a rewrite of Abonnieren 1.1.12 as an app of its own.
+First version of Watchdog, a rewrite of Abonnieren 1.1.12 as an app of its own.
 
 ### Fixed compared to Abonnieren 1.1.12
 
@@ -22,4 +22,4 @@ First version of Filebell, a rewrite of Abonnieren 1.1.12 as an app of its own.
 
 ### Added
 
-- `occ filebell:import-abonnieren`
+- `occ watchdog:import-abonnieren`

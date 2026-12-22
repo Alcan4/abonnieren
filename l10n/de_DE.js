@@ -1,4 +1,4 @@
-OC.L10N.register("filebell", {
+OC.L10N.register("watchdog", {
 	"{user} added {file}": "{user} hat {file} hinzugefügt",
 	"{user} changed {file}": "{user} hat {file} geändert",
 	"{user} deleted {file}": "{user} hat {file} gelöscht",

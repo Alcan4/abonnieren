@@ -10,14 +10,14 @@ export function h(tag, props = {}, ...children) {
 	return element
 }
 
-const hint = (text) => h('p', { className: 'filebell-hint' }, text)
-const field = (label, input) => h('label', { className: 'filebell-field' }, label, input)
+const hint = (text) => h('p', { className: 'watchdog-hint' }, text)
+const field = (label, input) => h('label', { className: 'watchdog-field' }, label, input)
 const group = (title, ...children) => h('fieldset', {}, h('legend', {}, title), ...children)
 const text = (value, placeholder = '', maxLength = 1000) => h('input', { type: 'text', value, placeholder, maxLength })
 
 function check(label, checked, disabled = false) {
 	const input = h('input', { type: 'checkbox', checked, disabled })
-	return { input, row: h('label', { className: 'filebell-check' }, input, label) }
+	return { input, row: h('label', { className: 'watchdog-check' }, input, label) }
 }
 
 function choice(options, value) {
@@ -25,7 +25,7 @@ function choice(options, value) {
 	for (const [key, label] of options) select.append(h('option', { value: String(key) }, label))
 	if (![...select.options].some((option) => option.value === String(value))) {
 		// A value set through the API must survive saving the form.
-		select.append(h('option', { value: String(value) }, t('filebell', '{seconds} seconds', { seconds: value })))
+		select.append(h('option', { value: String(value) }, t('watchdog', '{seconds} seconds', { seconds: value })))
 	}
 	select.value = String(value)
 	return select
@@ -50,15 +50,15 @@ export class RuleForm extends HTMLElement {
 	async load() {
 		const request = ++this.#request
 		if (!this.#fileId) return
-		this.replaceChildren(h('p', { className: 'filebell-hint', role: 'status' }, t('filebell', 'Loading …')))
+		this.replaceChildren(h('p', { className: 'watchdog-hint', role: 'status' }, t('watchdog', 'Loading …')))
 		try {
 			const rule = await getRule(this.#fileId)
 			if (request === this.#request) this.render(rule)
 		} catch (error) {
 			if (request !== this.#request) return
 			this.replaceChildren(
-				h('p', { className: 'filebell-error', role: 'alert' }, error.message),
-				h('button', { type: 'button', onclick: () => this.load() }, t('filebell', 'Try again')),
+				h('p', { className: 'watchdog-error', role: 'alert' }, error.message),
+				h('button', { type: 'button', onclick: () => this.load() }, t('watchdog', 'Try again')),
 			)
 		}
 	}
@@ -69,69 +69,69 @@ export class RuleForm extends HTMLElement {
 
 		const events = {}
 		for (const [key, label] of [
-			['upload', t('filebell', 'New files and folders')],
-			['change', t('filebell', 'Changes')],
-			['delete', t('filebell', 'Deletions')],
-			['download', t('filebell', 'Downloads')],
+			['upload', t('watchdog', 'New files and folders')],
+			['change', t('watchdog', 'Changes')],
+			['delete', t('watchdog', 'Deletions')],
+			['download', t('watchdog', 'Downloads')],
 		]) {
 			if (key !== 'upload' || folder) events[key] = check(label, rule.events.includes(key))
 		}
-		const recursive = check(t('filebell', 'Include subfolders'), rule.recursive)
-		const email = check(t('filebell', 'Email'), rule.email && rule.hasEmail, !rule.hasEmail)
-		const notification = check(t('filebell', 'Notification in Nextcloud'), rule.notification || (isNew && !rule.hasEmail))
+		const recursive = check(t('watchdog', 'Include subfolders'), rule.recursive)
+		const email = check(t('watchdog', 'Email'), rule.email && rule.hasEmail, !rule.hasEmail)
+		const notification = check(t('watchdog', 'Notification in Nextcloud'), rule.notification || (isNew && !rule.hasEmail))
 
 		const digest = choice([
-			['off', t('filebell', 'Soon after the event')],
-			['hourly', t('filebell', 'Every hour')],
-			['daily', t('filebell', 'Once a day')],
+			['off', t('watchdog', 'Soon after the event')],
+			['hourly', t('watchdog', 'Every hour')],
+			['daily', t('watchdog', 'Once a day')],
 		], rule.digest)
 		const digestAt = h('input', { type: 'time', value: rule.digestAt, required: true })
-		const digestAtRow = field(t('filebell', 'Time of the daily email'), digestAt)
-		const quiet = check(t('filebell', 'No emails during quiet hours'), rule.quietFrom !== '')
+		const digestAtRow = field(t('watchdog', 'Time of the daily email'), digestAt)
+		const quiet = check(t('watchdog', 'No emails during quiet hours'), rule.quietFrom !== '')
 		const quietFrom = h('input', { type: 'time', value: rule.quietFrom || '22:00', required: true })
 		const quietTo = h('input', { type: 'time', value: rule.quietTo || '07:00', required: true })
-		const quietRow = h('div', { className: 'filebell-pair' },
-			field(t('filebell', 'From'), quietFrom), field(t('filebell', 'Until'), quietTo))
-		const timezone = text(rule.timezone, t('filebell', 'Time zone of your account'), 64)
-		const zones = h('datalist', { id: `filebell-zones-${this.#fileId}` },
+		const quietRow = h('div', { className: 'watchdog-pair' },
+			field(t('watchdog', 'From'), quietFrom), field(t('watchdog', 'Until'), quietTo))
+		const timezone = text(rule.timezone, t('watchdog', 'Time zone of your account'), 64)
+		const zones = h('datalist', { id: `watchdog-zones-${this.#fileId}` },
 			...(Intl.supportedValuesOf?.('timeZone') ?? []).map((value) => h('option', { value })))
 		timezone.setAttribute('list', zones.id)
-		const timezoneRow = field(t('filebell', 'Time zone'), timezone)
-		const emailOptions = group(t('filebell', 'When to send emails'),
+		const timezoneRow = field(t('watchdog', 'Time zone'), timezone)
+		const emailOptions = group(t('watchdog', 'When to send emails'),
 			digest, digestAtRow, quiet.row, quietRow, timezoneRow, zones)
-		digest.ariaLabel = t('filebell', 'When to send emails')
+		digest.ariaLabel = t('watchdog', 'When to send emails')
 
 		const repeatAfter = choice([
-			[0, t('filebell', 'Report every time')],
-			[60, t('filebell', '1 minute')],
-			[600, t('filebell', '10 minutes')],
-			[3600, t('filebell', '1 hour')],
-			[86400, t('filebell', '1 day')],
+			[0, t('watchdog', 'Report every time')],
+			[60, t('watchdog', '1 minute')],
+			[600, t('watchdog', '10 minutes')],
+			[3600, t('watchdog', '1 hour')],
+			[86400, t('watchdog', '1 day')],
 		], rule.repeatAfter)
 		const skipExtensions = text(rule.skipExtensions.join(', '), 'tmp, bak')
-		const skipFolders = text(rule.skipFolders.join(', '), t('filebell', 'Archive, Projects/Drafts'), 5000)
+		const skipFolders = text(rule.skipFolders.join(', '), t('watchdog', 'Archive, Projects/Drafts'), 5000)
 		const snoozedUntil = h('input', { type: 'datetime-local', value: toLocalInput(rule.snoozedUntil) })
 		const expiresAt = h('input', { type: 'datetime-local', value: toLocalInput(rule.expiresAt) })
 		const expired = rule.expiresAt > 0 && rule.expiresAt * 1000 <= Date.now()
 
 		const more = h('details', {
-			className: 'filebell-more',
+			className: 'watchdog-more',
 			open: rule.digest !== 'off' || rule.quietFrom !== '' || rule.skipExtensions.length > 0
 				|| rule.skipFolders.length > 0 || rule.snoozedUntil > 0 || rule.expiresAt > 0,
 		},
-		h('summary', {}, t('filebell', 'More settings')),
+		h('summary', {}, t('watchdog', 'More settings')),
 		emailOptions,
-		group(t('filebell', 'Leave out'),
-			field(t('filebell', 'Same event for the same file within'), repeatAfter),
-			field(t('filebell', 'File types'), skipExtensions),
-			folder ? field(t('filebell', 'Subfolders'), skipFolders) : null),
-		group(t('filebell', 'Pause or end'),
-			field(t('filebell', 'Pause until'), snoozedUntil),
-			field(t('filebell', 'End on'), expiresAt)))
+		group(t('watchdog', 'Leave out'),
+			field(t('watchdog', 'Same event for the same file within'), repeatAfter),
+			field(t('watchdog', 'File types'), skipExtensions),
+			folder ? field(t('watchdog', 'Subfolders'), skipFolders) : null),
+		group(t('watchdog', 'Pause or end'),
+			field(t('watchdog', 'Pause until'), snoozedUntil),
+			field(t('watchdog', 'End on'), expiresAt)))
 
-		const status = h('p', { className: 'filebell-success', role: 'status' }, message)
-		const save = h('button', { type: 'submit', className: 'primary' }, isNew ? t('filebell', 'Subscribe') : t('filebell', 'Save'))
-		const remove = isNew ? null : h('button', { type: 'button' }, t('filebell', 'Unsubscribe'))
+		const status = h('p', { className: 'watchdog-success', role: 'status' }, message)
+		const save = h('button', { type: 'submit', className: 'primary' }, isNew ? t('watchdog', 'Subscribe') : t('watchdog', 'Save'))
+		const remove = isNew ? null : h('button', { type: 'button' }, t('watchdog', 'Unsubscribe'))
 
 		const update = () => {
 			emailOptions.hidden = !email.input.checked
@@ -162,7 +162,7 @@ export class RuleForm extends HTMLElement {
 			try {
 				await action(() => request === this.#request)
 			} catch (error) {
-				status.className = 'filebell-error'
+				status.className = 'watchdog-error'
 				status.textContent = error.message
 			} finally {
 				save.disabled = false
@@ -171,30 +171,30 @@ export class RuleForm extends HTMLElement {
 		}
 
 		const form = h('form', {
-			className: 'filebell-form',
+			className: 'watchdog-form',
 			onchange: update,
 			onsubmit: (event) => {
 				event.preventDefault()
 				run(async (isCurrent) => {
 					const saved = await saveRule(rule.fileId, collect())
-					if (isCurrent()) this.render(saved, t('filebell', 'Saved'))
-					this.dispatchEvent(new CustomEvent('filebell-changed', { bubbles: true, detail: saved }))
+					if (isCurrent()) this.render(saved, t('watchdog', 'Saved'))
+					this.dispatchEvent(new CustomEvent('watchdog-changed', { bubbles: true, detail: saved }))
 				})
 			},
 		},
-		expired ? h('p', { className: 'filebell-error' }, t('filebell', 'This subscription has ended. Choose a later date to use it again.')) : null,
-		group(t('filebell', 'Tell me about'), ...Object.values(events).map((event) => event.row), folder ? recursive.row : null),
-		group(t('filebell', 'By'), email.row, notification.row,
-			rule.hasEmail ? null : hint(t('filebell', 'Your account has no email address. Add one in your personal settings.'))),
+		expired ? h('p', { className: 'watchdog-error' }, t('watchdog', 'This subscription has ended. Choose a later date to use it again.')) : null,
+		group(t('watchdog', 'Tell me about'), ...Object.values(events).map((event) => event.row), folder ? recursive.row : null),
+		group(t('watchdog', 'By'), email.row, notification.row,
+			rule.hasEmail ? null : hint(t('watchdog', 'Your account has no email address. Add one in your personal settings.'))),
 		more,
 		status,
-		h('div', { className: 'filebell-actions' }, save, remove))
+		h('div', { className: 'watchdog-actions' }, save, remove))
 
 		if (remove) {
 			remove.onclick = () => run(async (isCurrent) => {
 				await deleteRule(rule.fileId)
 				if (isCurrent()) await this.load()
-				this.dispatchEvent(new CustomEvent('filebell-removed', { bubbles: true, detail: { fileId: rule.fileId } }))
+				this.dispatchEvent(new CustomEvent('watchdog-removed', { bubbles: true, detail: { fileId: rule.fileId } }))
 			})
 		}
 		update()
@@ -202,4 +202,4 @@ export class RuleForm extends HTMLElement {
 	}
 }
 
-if (!customElements.get('filebell-rule-form')) customElements.define('filebell-rule-form', RuleForm)
+if (!customElements.get('watchdog-rule-form')) customElements.define('watchdog-rule-form', RuleForm)

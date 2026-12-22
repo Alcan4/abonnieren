@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Activity;
+namespace OCA\Watchdog\Activity;
 
-use OCA\Filebell\AppInfo\Application;
-use OCA\Filebell\Service\Languages;
-use OCA\Filebell\Service\Phrases;
+use OCA\Watchdog\AppInfo\Application;
+use OCA\Watchdog\Service\Languages;
+use OCA\Watchdog\Service\Phrases;
 use OCP\Activity\Exceptions\UnknownActivityException;
 use OCP\Activity\IEvent;
 use OCP\Activity\IProvider;

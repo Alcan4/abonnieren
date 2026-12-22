@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-// SPDX-FileCopyrightText: 2026 Filebell contributors
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-namespace OCA\Filebell\Model;
+namespace OCA\Watchdog\Model;
 
 /** What happened to a file. Backed by bits so that a rule stores its events in one integer. */
 enum FileEvent: int {
