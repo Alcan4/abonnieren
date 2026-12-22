@@ -1,73 +1,64 @@
-# Abonnieren
+# Watchdog
 
-Abonnieren provides privacy-aware file and folder subscriptions for Nextcloud
-34 and 35. Users can subscribe to individual items or folder trees and choose
-notifications for uploads, modifications, deletions and real downloads.
+Watchdog tells you when other people download, upload, change or delete files in Nextcloud. It supports Nextcloud 34 and 35.
 
-## Demo
+Open the details of a file or folder in Files and choose the tab **Subscribe**. All your subscriptions are listed on the Watchdog page.
 
-![Creating a Nextcloud share from Windows Explorer](abonnieren-demo.gif)
+- Download alerts, also for public links
+- Single files or whole folders
+- Emails, Nextcloud notifications, or both, chosen for each subscription
+- Many events at once arrive as one email
+- Hourly or daily summaries, and quiet hours in your own time zone
+- Leave out subfolders or file types, pause a subscription, or let it end on a date
+- English and German
 
-## Highlights
+## Good to know
 
-- Files sidebar tab **Subscribe**
-- Overview **My subscriptions**
-- Email, native Nextcloud notifications, or both per rule
-- Optional recursive folder rules with specific descendant overrides
-- Stable node IDs, so rules survive rename and move operations
-- Suppression windows and extension/folder exclusions
-- Quiet hours, hourly/daily digests, temporary rules and snoozing
-- Ninety-second grouping for related uploads
-- Suppression of the subscriber's own authenticated actions
-- Deduplication of overlapping direct and recursive rules
-- User, group and public-link uploads, modifications, deletions and real
-  downloads
-- Activity feed entries and recipient-safe notification links
-- Complete folder ZIP download notifications
-- OCS endpoint for trusted clients such as NextcloudShare
+- **The closest subscription decides.** If you subscribe to a folder and also to one of its subfolders, only the second one counts inside that subfolder, including the events that are switched off there.
+- **Emails need cron.** Set background jobs to *Cron* in the administration settings. An email leaves with the first cron run that is at least 90 seconds after the last event of a burst.
+- **Access is checked twice**, when something happens and again right before the email is sent.
+- **Direct links** (used by the mobile apps to play media) count as an action of the account that created them.
+- **Deleting a folder** is one event for that folder. Subscriptions to files inside it stay silent.
+- **Received shares:** a subscription to your own folder does not cover a share from somebody else that you moved into it. Subscribe to the share itself.
+- A subscription to a deleted file is kept for 60 days in case the file is restored.
 
-## Delivery and privacy
+## Moving from Abonnieren
 
-Email delivery uses a persistent background outbox with bounded retries, so a
-temporary SMTP problem does not block the file request. The worker checks the
-recipient's current access and subscription again before sending. Completed,
-cancelled and terminal messages are scrubbed of their stored subject and body.
-
-Paths are resolved through the recipient's own Files view. Public-share tokens
-and owner-private paths are not persisted in queued messages. Internal CLI,
-cron, preview and Office/WOPI reads are excluded from download alerts, while
-authenticated WebDAV/Files downloads, public-share downloads and explicit
-folder ZIP downloads remain supported.
-
-Background jobs must be configured in **Cron** mode for timely grouping,
-digests and retries.
-
-Event mask: upload `1`, modification `2`, deletion `4`, download `8`.
-
-## NextcloudShare API
-
-```text
-POST /ocs/v2.php/apps/abonnieren/api/v1/share-notifications
+```sh
+occ app:enable watchdog
+occ watchdog:import-abonnieren --dry-run
+occ watchdog:import-abonnieren
+occ app:disable abonnieren
 ```
 
-Parameters:
+This copies all subscriptions of Abonnieren 1.0 to 1.1.12 and leaves its data untouched. Emails that Abonnieren still has in its queue are not copied. Clients that use its share API need the new address, with the same parameters: `POST /ocs/v2.php/apps/watchdog/api/v1/share-notifications`.
 
-- `shareId`: numeric OCS share ID
-- `eventMask`: value from `1` through `15`
+## API
 
-Authentication uses the user's normal Nextcloud app password. The app verifies that the user, group or public link share belongs to that user, resolves its shared node and creates or replaces the corresponding object-wide rule. The share ID is not stored in the rule.
+All routes are below `/ocs/v2.php/apps/watchdog/api/v1` and act on the subscriptions of the signed-in account.
+
+| Route | Purpose |
+| --- | --- |
+| `GET /rules` | list all |
+| `GET /rules/{fileId}` | show one, or the defaults |
+| `PUT /rules/{fileId}` | create or change; settings you leave out keep their value |
+| `DELETE /rules/{fileId}` | remove |
+| `POST /share-notifications` | subscribe through a share: `shareId`, `eventMask` (upload 1, change 2, delete 4, download 8) |
 
 ## Development
 
-```bash
-pnpm install --frozen-lockfile
-pnpm build
-composer install
-composer lint
+```sh
+npm ci && npm run build       # writes js/ and l10n/
+npm test                      # JavaScript
+php tests/Unit/run.php        # PHP without Nextcloud
+tests/E2E/setup.sh /path/to/nextcloud 8080 2525
+python3 tests/E2E/run.py /path/to/nextcloud 8080 2525
 ```
 
-Release archives must contain a single top-level folder named `abonnieren`.
+The end-to-end test needs a fresh, disposable Nextcloud with this app and the notifications app enabled.
 
-## License
+## Origin and license
 
-AGPL-3.0-or-later
+Watchdog is a rewrite of [Abonnieren](https://github.com/VogelbuschGmbH/abonnieren) by Timm Meisinger, Ronald Mayerhofer and contributors, which it is based on in features and ideas. The Git history of this repository contains both.
+
+Licensed under [AGPL-3.0-or-later](LICENSE). Bundled JavaScript libraries are listed in `js/*.LEGAL.txt`.

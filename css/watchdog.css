@@ -1,0 +1,24 @@
+watchdog-files-sidebar-tab, watchdog-rule-form, watchdog-overview { display: block; }
+watchdog-files-sidebar-tab { padding: 12px; }
+.watchdog-page { padding: 20px 20px 20px 56px; overflow: auto; }
+.watchdog-page h2 { margin: 0 0 4px; }
+.watchdog-form fieldset { margin: 0 0 16px; padding: 0; border: 0; }
+.watchdog-form legend { margin-bottom: 4px; font-weight: bold; }
+.watchdog-form [hidden] { display: none; }
+.watchdog-check { display: flex; align-items: center; gap: 8px; min-height: var(--default-clickable-area, 34px); cursor: pointer; }
+.watchdog-check input { flex: none; margin: 0; }
+.watchdog-field { display: block; margin: 8px 0; }
+.watchdog-form input:not([type="checkbox"]), .watchdog-form select { width: 100%; margin: 2px 0 0; }
+.watchdog-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.watchdog-more { margin-bottom: 16px; }
+.watchdog-more > summary { margin-bottom: 8px; cursor: pointer; }
+.watchdog-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.watchdog-hint, .watchdog-path { color: var(--color-text-maxcontrast); }
+.watchdog-success { color: var(--color-text-success, var(--color-success)); }
+.watchdog-error { color: var(--color-text-error, var(--color-error)); }
+.watchdog-list { max-width: 720px; }
+.watchdog-list > li { padding: 12px 0; border-bottom: 1px solid var(--color-border); }
+.watchdog-list li > strong, .watchdog-list li > span { display: block; }
+.watchdog-list details > summary { cursor: pointer; }
+.watchdog-list summary > span { display: block; padding-inline-start: 14px; overflow-wrap: anywhere; }
+.watchdog-list details[open] > summary { margin-bottom: 8px; }

@@ -2,19 +2,28 @@
 
 declare(strict_types=1);
 
-namespace OCA\Abonnieren\Notification;
+// SPDX-FileCopyrightText: 2026 Watchdog contributors
+// SPDX-License-Identifier: AGPL-3.0-or-later
 
-use OCA\Abonnieren\AppInfo\Application;
-use OCA\Abonnieren\Service\SubscriptionService;
-use OCP\L10N\IFactory;
+namespace OCA\Watchdog\Notification;
+
+use OCA\Watchdog\AppInfo\Application;
+use OCA\Watchdog\Service\Languages;
+use OCA\Watchdog\Service\Phrases;
+use OCA\Watchdog\Service\UserFiles;
+use OCP\IURLGenerator;
+use OCP\Notification\AlreadyProcessedException;
 use OCP\Notification\INotification;
 use OCP\Notification\INotifier;
 use OCP\Notification\UnknownNotificationException;
 
 class Notifier implements INotifier {
-	public const SUBJECT = 'subscription_event';
-
-	public function __construct(private IFactory $l10nFactory) {
+	public function __construct(
+		private Languages $languages,
+		private Phrases $phrases,
+		private UserFiles $files,
+		private IURLGenerator $urls,
+	) {
 	}
 
 	public function getID(): string {
@@ -22,28 +31,34 @@ class Notifier implements INotifier {
 	}
 
 	public function getName(): string {
-		return 'Abonnieren';
+		return 'Watchdog';
 	}
 
 	public function prepare(INotification $notification, string $languageCode): INotification {
-		if ($notification->getApp() !== Application::APP_ID || $notification->getSubject() !== self::SUBJECT) {
-			throw new UnknownNotificationException('Unknown Abonnieren notification');
+		if ($notification->getApp() !== Application::APP_ID || $notification->getObjectType() !== 'file') {
+			throw new UnknownNotificationException();
 		}
+		$fileId = (int)$notification->getObjectId();
 		$params = $notification->getSubjectParameters();
-		$event = (int)($params['event'] ?? 0);
-		$isFolder = ($params['kind'] ?? 'file') === 'folder';
-		$l10n = $this->l10nFactory->get(Application::APP_ID, $languageCode);
-		$text = match ($event) {
-			SubscriptionService::EVENT_UPLOAD => $isFolder
-				? $l10n->t('A subscribed folder was created')
-				: $l10n->t('A file was uploaded to a subscribed folder'),
-			SubscriptionService::EVENT_MODIFICATION => $l10n->t('A subscribed file was modified'),
-			SubscriptionService::EVENT_DELETION => $l10n->t('A subscribed file or folder was deleted'),
-			SubscriptionService::EVENT_DOWNLOAD => $isFolder
-				? $l10n->t('A subscribed folder was downloaded')
-				: $l10n->t('A subscribed file was downloaded'),
-			default => throw new UnknownNotificationException('Unknown subscription event'),
-		};
-		return $notification->setParsedSubject($text);
+		$path = (string)($params['path'] ?? '');
+		if ($notification->getSubject() !== 'delete') {
+			// The name comes from the file as it is now. Without access there is nothing to show.
+			$node = $this->files->find($notification->getUser(), $fileId);
+			$path = $node === null ? null : UserFiles::path($node);
+			if ($path === null) {
+				throw new AlreadyProcessedException();
+			}
+			$notification->setLink($this->urls->linkToRouteAbsolute('files.View.showFile', ['fileid' => $fileId]));
+		}
+
+		$text = $this->phrases->sentence($this->languages->get($languageCode), $notification->getSubject(),
+			(string)($params['actor'] ?? ''), (bool)($params['link'] ?? false));
+		if ($text === null) {
+			throw new UnknownNotificationException();
+		}
+		$objects = $this->phrases->objects($fileId, $path, (string)($params['actor'] ?? ''));
+		return $notification
+			->setRichSubject($text, array_filter($objects, static fn (string $key): bool => str_contains($text, '{' . $key . '}'), ARRAY_FILTER_USE_KEY))
+			->setIcon($this->urls->getAbsoluteURL($this->urls->imagePath(Application::APP_ID, 'app-dark.svg')));
 	}
 }
